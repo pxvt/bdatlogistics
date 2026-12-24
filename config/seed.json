@@ -1,0 +1,416 @@
+{
+ "subjects": [
+  {
+   "id": "u-admin",
+   "name": "Linh Nguyen",
+   "role": "ADMIN",
+   "department": "it",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "global",
+   "warehouseIds": [],
+   "clearance": 3,
+   "certifications": [
+    "HAZMAT"
+   ],
+   "approvalLimitUSD": 1000000000,
+   "onCall": true
+  },
+  {
+   "id": "u-mgr",
+   "name": "Minh Tran",
+   "role": "LOGISTICS_MANAGER",
+   "department": "operations",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "global",
+   "warehouseIds": [],
+   "clearance": 3,
+   "certifications": [
+    "HAZMAT"
+   ],
+   "approvalLimitUSD": 100000,
+   "onCall": false
+  },
+  {
+   "id": "u-hcm",
+   "name": "Hoa Le",
+   "role": "WAREHOUSE_STAFF",
+   "department": "warehouse",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "site",
+   "warehouseIds": [
+    "WH-HCM"
+   ],
+   "clearance": 2,
+   "certifications": [],
+   "approvalLimitUSD": 0,
+   "onCall": false
+  },
+  {
+   "id": "u-han",
+   "name": "Nam Pham",
+   "role": "WAREHOUSE_STAFF",
+   "department": "warehouse",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "site",
+   "warehouseIds": [
+    "WH-HAN"
+   ],
+   "clearance": 2,
+   "certifications": [
+    "HAZMAT"
+   ],
+   "approvalLimitUSD": 0,
+   "onCall": false
+  },
+  {
+   "id": "u-disp",
+   "name": "Tuan Vo",
+   "role": "DISPATCHER",
+   "department": "operations",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "global",
+   "warehouseIds": [],
+   "clearance": 2,
+   "certifications": [
+    "HAZMAT"
+   ],
+   "approvalLimitUSD": 0,
+   "onCall": false
+  },
+  {
+   "id": "u-fin",
+   "name": "Mai Dang",
+   "role": "FINANCE",
+   "department": "finance",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "global",
+   "warehouseIds": [],
+   "clearance": 3,
+   "certifications": [],
+   "approvalLimitUSD": 50000,
+   "onCall": false
+  },
+  {
+   "id": "u-carrier",
+   "name": "Khoa Bui",
+   "role": "CARRIER",
+   "department": "external",
+   "org": "VNEXPRESS",
+   "orgType": "external",
+   "scope": "org",
+   "warehouseIds": [],
+   "clearance": 2,
+   "certifications": [],
+   "approvalLimitUSD": 0,
+   "onCall": true
+  },
+  {
+   "id": "u-supplier",
+   "name": "Anna Tech",
+   "role": "SUPPLIER",
+   "department": "external",
+   "org": "TECHPARTS",
+   "orgType": "external",
+   "scope": "org",
+   "warehouseIds": [],
+   "clearance": 2,
+   "certifications": [],
+   "approvalLimitUSD": 0,
+   "onCall": false
+  },
+  {
+   "id": "u-auditor",
+   "name": "Bao Hoang",
+   "role": "AUDITOR",
+   "department": "compliance",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "global",
+   "warehouseIds": [],
+   "clearance": 3,
+   "certifications": [],
+   "approvalLimitUSD": 0,
+   "onCall": false
+  }
+ ],
+ "resources": {
+  "shipment": [
+   {
+    "id": "SHP-2401",
+    "orderId": "PO-1001",
+    "origin": "Ho Chi Minh",
+    "destination": "Hanoi",
+    "warehouseId": "WH-HCM",
+    "partnerOrg": "VNEXPRESS",
+    "status": "IN_TRANSIT",
+    "eta": "2026-12-23",
+    "hazmat": false,
+    "sensitivity": "internal",
+    "valueUSD": 42000,
+    "costUSD": 900,
+    "createdBy": "u-mgr",
+    "vehicleId": "VH-01",
+    "internalNotes": "Priority customer",
+    "events": [
+     {
+      "ts": "2026-12-20T08:00",
+      "text": "Picked up at WH-HCM"
+     },
+     {
+      "ts": "2026-12-21T06:30",
+      "text": "Departed Da Nang sort centre"
+     }
+    ]
+   },
+   {
+    "id": "SHP-2402",
+    "orderId": "PO-1002",
+    "origin": "Ho Chi Minh",
+    "destination": "Can Tho",
+    "warehouseId": "WH-HCM",
+    "partnerOrg": "VNEXPRESS",
+    "status": "PLANNED",
+    "eta": "2026-12-24",
+    "hazmat": true,
+    "sensitivity": "internal",
+    "valueUSD": 18500,
+    "costUSD": 1050,
+    "createdBy": "u-disp",
+    "vehicleId": "VH-02",
+    "internalNotes": "Lithium batteries class 9",
+    "events": [
+     {
+      "ts": "2026-12-21T09:00",
+      "text": "Dispatch planned"
+     }
+    ]
+   },
+   {
+    "id": "SHP-2403",
+    "orderId": "PO-1003",
+    "origin": "Hanoi",
+    "destination": "Hai Phong",
+    "warehouseId": "WH-HAN",
+    "partnerOrg": "GLOBALSHIP",
+    "status": "DELIVERED",
+    "eta": "2026-12-19",
+    "hazmat": false,
+    "sensitivity": "internal",
+    "valueUSD": 9800,
+    "costUSD": 1200,
+    "createdBy": "u-mgr",
+    "vehicleId": "VH-04",
+    "internalNotes": null,
+    "events": [
+     {
+      "ts": "2026-12-19T15:20",
+      "text": "Delivered, signed by consignee"
+     }
+    ]
+   },
+   {
+    "id": "SHP-2404",
+    "orderId": "PO-1004",
+    "origin": "Hanoi",
+    "destination": "Da Nang",
+    "warehouseId": "WH-HAN",
+    "partnerOrg": "GLOBALSHIP",
+    "status": "DELAYED",
+    "eta": "2026-12-22",
+    "hazmat": true,
+    "sensitivity": "internal",
+    "valueUSD": 27000,
+    "costUSD": 1350,
+    "createdBy": "u-disp",
+    "vehicleId": "VH-05",
+    "internalNotes": "Weather delay on Hai Van pass",
+    "events": [
+     {
+      "ts": "2026-12-21T05:10",
+      "text": "Delayed: road closure"
+     }
+    ]
+   },
+   {
+    "id": "SHP-2406",
+    "orderId": "PO-1006",
+    "origin": "Ho Chi Minh",
+    "destination": "Vung Tau",
+    "warehouseId": "WH-HCM",
+    "partnerOrg": "GLOBALSHIP",
+    "status": "EXCEPTION",
+    "eta": "2026-12-21",
+    "hazmat": false,
+    "sensitivity": "internal",
+    "valueUSD": 6200,
+    "costUSD": 1500,
+    "createdBy": "u-disp",
+    "vehicleId": "VH-06",
+    "internalNotes": "Customs paperwork missing",
+    "events": [
+     {
+      "ts": "2026-12-21T10:00",
+      "text": "Held: missing documents"
+     }
+    ]
+   },
+   {
+    "id": "SHP-2407",
+    "orderId": "PO-1007",
+    "origin": "Hanoi",
+    "destination": "Ho Chi Minh",
+    "warehouseId": "WH-HAN",
+    "partnerOrg": "VNEXPRESS",
+    "status": "PLANNED",
+    "eta": "2026-12-26",
+    "hazmat": false,
+    "sensitivity": "internal",
+    "valueUSD": 33500,
+    "costUSD": 1650,
+    "createdBy": "u-mgr",
+    "vehicleId": "VH-01",
+    "internalNotes": null,
+    "events": [
+     {
+      "ts": "2026-12-21T11:00",
+      "text": "Booked"
+     }
+    ]
+   },
+   {
+    "id": "SHP-2408",
+    "orderId": "PO-1008",
+    "origin": "Da Nang",
+    "destination": "Hue",
+    "warehouseId": "WH-DAD",
+    "partnerOrg": "GLOBALSHIP",
+    "status": "IN_TRANSIT",
+    "eta": "2026-12-21",
+    "hazmat": false,
+    "sensitivity": "internal",
+    "valueUSD": 4100,
+    "costUSD": 1800,
+    "createdBy": "u-disp",
+    "vehicleId": "VH-05",
+    "internalNotes": null,
+    "events": [
+     {
+      "ts": "2026-12-21T12:15",
+      "text": "Out for delivery"
+     }
+    ]
+   }
+  ],
+  "order": [
+   {
+    "id": "PO-1001",
+    "partnerOrg": "TECHPARTS",
+    "warehouseId": "WH-HCM",
+    "items": "Controller boards ×500",
+    "status": "PENDING_APPROVAL",
+    "valueUSD": 85000,
+    "createdBy": "u-mgr",
+    "sensitivity": "internal",
+    "internalNotes": null
+   },
+   {
+    "id": "PO-1002",
+    "partnerOrg": "TECHPARTS",
+    "warehouseId": "WH-HCM",
+    "items": "Li-ion cells ×2000",
+    "status": "PENDING_APPROVAL",
+    "valueUSD": 18500,
+    "createdBy": "u-hcm",
+    "sensitivity": "internal",
+    "internalNotes": null
+   },
+   {
+    "id": "PO-1004",
+    "partnerOrg": "TECHPARTS",
+    "warehouseId": "WH-HAN",
+    "items": "Solvent drums ×60",
+    "status": "PENDING_APPROVAL",
+    "valueUSD": 4200,
+    "createdBy": "u-fin",
+    "sensitivity": "internal",
+    "internalNotes": null
+   },
+   {
+    "id": "PO-1007",
+    "partnerOrg": "TECHPARTS",
+    "warehouseId": "WH-HAN",
+    "items": "Sensors ×1200",
+    "status": "DRAFT",
+    "valueUSD": 30000,
+    "createdBy": "u-han",
+    "sensitivity": "internal",
+    "internalNotes": null
+   }
+  ],
+  "inventory": [
+   {
+    "id": "SKU-1001",
+    "name": "Controller board X2",
+    "warehouseId": "WH-HCM",
+    "qty": 420,
+    "reorderPoint": 150,
+    "hazmat": false,
+    "sensitivity": "internal",
+    "partnerOrg": "FTES"
+   },
+   {
+    "id": "SKU-1002",
+    "name": "Li-ion cell 18650",
+    "warehouseId": "WH-HCM",
+    "qty": 90,
+    "reorderPoint": 400,
+    "hazmat": true,
+    "sensitivity": "internal",
+    "partnerOrg": "FTES"
+   },
+   {
+    "id": "SKU-1007",
+    "name": "GPS tracker T5",
+    "warehouseId": "WH-HCM",
+    "qty": 260,
+    "reorderPoint": 100,
+    "hazmat": false,
+    "sensitivity": "internal",
+    "partnerOrg": "FTES"
+   }
+  ],
+  "vehicle": [
+   {
+    "id": "VH-01",
+    "plate": "SAMPLE-01",
+    "partnerOrg": "VNEXPRESS",
+    "warehouseId": "WH-HCM",
+    "status": "BUSY",
+    "sensitivity": "internal"
+   },
+   {
+    "id": "VH-04",
+    "plate": "SAMPLE-04",
+    "partnerOrg": "GLOBALSHIP",
+    "warehouseId": "WH-HAN",
+    "status": "IDLE",
+    "sensitivity": "internal"
+   }
+  ],
+  "supplier": [
+   {
+    "id": "SUP-01",
+    "name": "TechParts (sample)",
+    "partnerOrg": "TECHPARTS",
+    "contractValueUSD": 250000,
+    "sensitivity": "confidential"
+   }
+  ]
+ }
+}

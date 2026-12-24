@@ -1,0 +1,472 @@
+{
+  "policyVersion": 7,
+  "rbac": {
+    "basePermissions": [
+      "session:create"
+    ],
+    "inherits": {
+      "LOGISTICS_MANAGER": [
+        "DISPATCHER",
+        "WAREHOUSE_STAFF"
+      ]
+    },
+    "permissions": {
+      "ADMIN": [
+        "*:*"
+      ],
+      "LOGISTICS_MANAGER": [
+        "shipment:*",
+        "order:*",
+        "inventory:*",
+        "vehicle:*",
+        "supplier:list",
+        "supplier:read",
+        "monitor:read"
+      ],
+      "DISPATCHER": [
+        "shipment:list",
+        "shipment:read",
+        "shipment:update",
+        "shipment:dispatch",
+        "vehicle:list",
+        "vehicle:read",
+        "vehicle:update",
+        "inventory:list",
+        "inventory:read",
+        "order:list",
+        "order:read"
+      ],
+      "WAREHOUSE_STAFF": [
+        "inventory:list",
+        "inventory:read",
+        "inventory:create",
+        "inventory:update",
+        "shipment:list",
+        "shipment:read",
+        "shipment:update",
+        "order:list",
+        "order:read"
+      ],
+      "FINANCE": [
+        "order:list",
+        "order:read",
+        "order:approve",
+        "shipment:list",
+        "shipment:read",
+        "shipment:export",
+        "supplier:list",
+        "supplier:read"
+      ],
+      "CARRIER": [
+        "shipment:list",
+        "shipment:read",
+        "shipment:update",
+        "vehicle:list",
+        "vehicle:read"
+      ],
+      "SUPPLIER": [
+        "order:list",
+        "order:read"
+      ],
+      "AUDITOR": [
+        "evidence:list",
+        "evidence:read",
+        "monitor:read",
+        "policy:list",
+        "policy:read",
+        "user:list",
+        "shipment:list",
+        "shipment:read",
+        "order:list",
+        "order:read",
+        "supplier:list",
+        "supplier:read"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "abac.high-risk-session",
+      "effect": "deny",
+      "description": {
+        "vi": "Điểm rủi ro phiên >= 80 (thiết bị/mạng/MFA kém) → từ chối mọi thao tác.",
+        "en": "Session risk score >= 80 (device/network/MFA posture) → deny everything."
+      },
+      "when": {
+        "left": {
+          "ref": "env.riskScore"
+        },
+        "op": "gte",
+        "right": {
+          "value": 80
+        }
+      }
+    },
+    {
+      "id": "abac.mfa-required-admin",
+      "effect": "deny",
+      "description": {
+        "vi": "Thay đổi chính sách / người dùng bắt buộc có MFA.",
+        "en": "Changing policies or users requires MFA."
+      },
+      "resources": [
+        "policy",
+        "user"
+      ],
+      "actions": [
+        "create",
+        "update",
+        "delete"
+      ],
+      "when": {
+        "left": {
+          "ref": "env.mfa"
+        },
+        "op": "eq",
+        "right": {
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "abac.untrusted-device",
+      "effect": "deny",
+      "description": {
+        "vi": "Dữ liệu mật (confidential) chỉ truy cập được từ thiết bị được quản lý, mã hoá ổ đĩa, vá lỗi.",
+        "en": "Confidential data requires a managed, encrypted, patched device."
+      },
+      "when": {
+        "all": [
+          {
+            "left": {
+              "ref": "resource.sensitivityLevel"
+            },
+            "op": "gte",
+            "right": {
+              "value": 3
+            }
+          },
+          {
+            "left": {
+              "ref": "env.deviceTrusted"
+            },
+            "op": "eq",
+            "right": {
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "abac.partner-org-isolation",
+      "effect": "deny",
+      "description": {
+        "vi": "Người dùng bên ngoài (nhà vận chuyển/nhà cung cấp) chỉ thấy dữ liệu của tổ chức mình.",
+        "en": "External users (carriers/suppliers) only see their own organisation’s data."
+      },
+      "when": {
+        "all": [
+          {
+            "left": {
+              "ref": "subject.orgType"
+            },
+            "op": "eq",
+            "right": {
+              "value": "external"
+            }
+          },
+          {
+            "left": {
+              "ref": "resource.partnerOrg"
+            },
+            "op": "neq",
+            "right": {
+              "ref": "subject.org"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "abac.site-scope",
+      "effect": "deny",
+      "description": {
+        "vi": "Nhân viên kho chỉ truy cập dữ liệu thuộc kho được phân công.",
+        "en": "Site-scoped staff only access data of their assigned warehouses."
+      },
+      "when": {
+        "all": [
+          {
+            "left": {
+              "ref": "subject.scope"
+            },
+            "op": "eq",
+            "right": {
+              "value": "site"
+            }
+          },
+          {
+            "left": {
+              "ref": "resource.warehouseId"
+            },
+            "op": "exists"
+          },
+          {
+            "left": {
+              "ref": "subject.warehouseIds"
+            },
+            "op": "notContains",
+            "right": {
+              "ref": "resource.warehouseId"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "abac.clearance-level",
+      "effect": "deny",
+      "description": {
+        "vi": "Cấp bảo mật của người dùng (clearance) phải >= độ nhạy của tài nguyên.",
+        "en": "Subject clearance must be >= resource sensitivity level."
+      },
+      "when": {
+        "left": {
+          "ref": "subject.clearance"
+        },
+        "op": "lt",
+        "right": {
+          "ref": "resource.sensitivityLevel"
+        }
+      }
+    },
+    {
+      "id": "abac.hazmat-certification",
+      "effect": "deny",
+      "description": {
+        "vi": "Hàng nguy hiểm (HAZMAT): chỉ người có chứng chỉ HAZMAT được cập nhật / điều phối.",
+        "en": "Hazmat cargo: only HAZMAT-certified staff may update or dispatch."
+      },
+      "actions": [
+        "update",
+        "dispatch"
+      ],
+      "when": {
+        "all": [
+          {
+            "left": {
+              "ref": "resource.hazmat"
+            },
+            "op": "eq",
+            "right": {
+              "value": true
+            }
+          },
+          {
+            "left": {
+              "ref": "subject.certifications"
+            },
+            "op": "notContains",
+            "right": {
+              "value": "HAZMAT"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "abac.off-hours-writes",
+      "effect": "deny",
+      "description": {
+        "vi": "Ghi/sửa ngoài giờ (22:00–06:00) chỉ cho người đang trực (on-call).",
+        "en": "Write operations between 22:00–06:00 are limited to on-call staff."
+      },
+      "actions": [
+        "create",
+        "update",
+        "delete",
+        "approve",
+        "dispatch"
+      ],
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "left": {
+                  "ref": "env.hour"
+                },
+                "op": "lt",
+                "right": {
+                  "value": 6
+                }
+              },
+              {
+                "left": {
+                  "ref": "env.hour"
+                },
+                "op": "gte",
+                "right": {
+                  "value": 22
+                }
+              }
+            ]
+          },
+          {
+            "left": {
+              "ref": "subject.onCall"
+            },
+            "op": "eq",
+            "right": {
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "abac.approval-limit",
+      "effect": "deny",
+      "description": {
+        "vi": "Không được duyệt đơn có giá trị vượt hạn mức phê duyệt cá nhân.",
+        "en": "Cannot approve orders above the personal approval limit."
+      },
+      "actions": [
+        "approve"
+      ],
+      "when": {
+        "left": {
+          "ref": "resource.valueUSD"
+        },
+        "op": "gt",
+        "right": {
+          "ref": "subject.approvalLimitUSD"
+        }
+      }
+    },
+    {
+      "id": "abac.separation-of-duties",
+      "effect": "deny",
+      "description": {
+        "vi": "Phân tách nhiệm vụ: không tự duyệt đơn do chính mình tạo.",
+        "en": "Separation of duties: you cannot approve what you created."
+      },
+      "actions": [
+        "approve"
+      ],
+      "when": {
+        "left": {
+          "ref": "resource.createdBy"
+        },
+        "op": "eq",
+        "right": {
+          "ref": "subject.id"
+        }
+      }
+    },
+    {
+      "id": "abac.export-public-network",
+      "effect": "deny",
+      "description": {
+        "vi": "Không xuất dữ liệu khi đang dùng mạng công cộng.",
+        "en": "Data export is blocked on public networks."
+      },
+      "actions": [
+        "export"
+      ],
+      "when": {
+        "left": {
+          "ref": "env.network"
+        },
+        "op": "eq",
+        "right": {
+          "value": "public"
+        }
+      }
+    },
+    {
+      "id": "mask.cost-visibility",
+      "effect": "mask",
+      "description": {
+        "vi": "Ẩn chi phí vận chuyển (costUSD) với vai trò không thuộc Quản trị/Quản lý/Tài chính.",
+        "en": "Hide shipping cost (costUSD) from roles other than Admin/Manager/Finance."
+      },
+      "resources": [
+        "shipment"
+      ],
+      "maskFields": [
+        "costUSD"
+      ],
+      "when": {
+        "not": {
+          "left": {
+            "ref": "subject.role"
+          },
+          "op": "in",
+          "right": {
+            "value": [
+              "ADMIN",
+              "LOGISTICS_MANAGER",
+              "FINANCE"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "mask.partner-financials",
+      "effect": "mask",
+      "description": {
+        "vi": "Ẩn giá trị hàng hoá và ghi chú nội bộ với người dùng bên ngoài.",
+        "en": "Hide goods value and internal notes from external users."
+      },
+      "resources": [
+        "shipment",
+        "order"
+      ],
+      "maskFields": [
+        "valueUSD",
+        "internalNotes"
+      ],
+      "when": {
+        "left": {
+          "ref": "subject.orgType"
+        },
+        "op": "eq",
+        "right": {
+          "value": "external"
+        }
+      }
+    },
+    {
+      "id": "mask.supplier-contract",
+      "effect": "mask",
+      "description": {
+        "vi": "Ẩn giá trị hợp đồng nhà cung cấp với vai trò ngoài Quản trị/Quản lý/Tài chính.",
+        "en": "Hide supplier contract value from roles other than Admin/Manager/Finance."
+      },
+      "resources": [
+        "supplier"
+      ],
+      "maskFields": [
+        "contractValueUSD"
+      ],
+      "when": {
+        "not": {
+          "left": {
+            "ref": "subject.role"
+          },
+          "op": "in",
+          "right": {
+            "value": [
+              "ADMIN",
+              "LOGISTICS_MANAGER",
+              "FINANCE"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

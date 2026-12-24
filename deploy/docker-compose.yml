@@ -1,0 +1,18 @@
+# Lab only. Put ca.crt, backend.crt/key in ../certs and the Host public key in ../keys.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: trustchain
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it}
+    volumes: [pgdata:/var/lib/postgresql/data]
+  api:
+    build: ..
+    depends_on: [postgres]
+    restart: on-failure
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?set it}
+    volumes: ["../certs:/certs:ro", "../keys:/keys:ro"]
+    ports: ["8443:8443"]
+volumes:
+  pgdata:
